@@ -190,7 +190,7 @@ const scheduleDowngradeAtPeriodEnd = async ({
 };
 
 /**
- * Switch between AU Pro and Business on the existing Stripe subscription.
+ * Switch between AU Basic, Pro, and Business on the existing Stripe subscription.
  * Upgrade: immediate + always_invoice + pending_if_incomplete.
  * Downgrade: at period end via subscription schedule.
  */
@@ -204,7 +204,7 @@ const changePlan = async ({
   if (!env.STRIPE_SECRET_KEY) throw stripeNotConfiguredError();
   if (!isAuCardPlanSlug(planSlug)) {
     throw createAppError(
-      "Only Pro and Business can be changed this way.",
+      "Only Basic, Pro, and Business can be changed this way.",
       400,
       "INVALID_PLAN"
     );

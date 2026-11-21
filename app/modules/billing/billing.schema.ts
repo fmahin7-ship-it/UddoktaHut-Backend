@@ -1,11 +1,13 @@
 import { z } from "zod";
 
-const checkoutSchema = z.object({
-  plan: z.enum(["pro", "business"], {
-    errorMap: () => ({
-      message: "Only Pro or Business can be checked out right now.",
-    }),
+const auCardPlan = z.enum(["basic", "pro", "business"], {
+  errorMap: () => ({
+    message: "Only Basic, Pro, or Business can be selected.",
   }),
+});
+
+const checkoutSchema = z.object({
+  plan: auCardPlan,
 });
 
 const confirmCheckoutSchema = z.object({
@@ -17,11 +19,7 @@ const confirmCheckoutSchema = z.object({
 });
 
 const changePlanSchema = z.object({
-  plan: z.enum(["pro", "business"], {
-    errorMap: () => ({
-      message: "Only Pro or Business can be selected.",
-    }),
-  }),
+  plan: auCardPlan,
 });
 
 export { changePlanSchema, checkoutSchema, confirmCheckoutSchema };

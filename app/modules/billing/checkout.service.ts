@@ -43,7 +43,7 @@ const assertNoActiveStripeSubscription = (subscription: {
 
   if (activeStripe) {
     throw createAppError(
-      "This store already has a card subscription. Use change plan to switch between Pro and Business.",
+      "This store already has a card subscription. Use change plan to switch between Basic, Pro, and Business.",
       409,
       "USE_CHANGE_PLAN"
     );

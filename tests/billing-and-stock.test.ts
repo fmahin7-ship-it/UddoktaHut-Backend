@@ -572,6 +572,89 @@ test("trial can open Business checkout in Australia", async () => {
   }
 });
 
+test("trial can open Basic checkout in Australia", async () => {
+  const owner = await createOwner({ country: "AU", planSlug: "trial" });
+  try {
+    const { url } = await createCheckoutSession({
+      user: owner.user,
+      planSlug: "basic",
+    });
+    assert.match(url, /checkout\.stripe\.com/);
+  } finally {
+    await removeOwner(owner);
+  }
+});
+
+test("upgrade Basic to Pro succeeds and syncs plan", async () => {
+  upgradeShouldDecline = false;
+  fakeSubscription.items.data[0]!.price.id = env.STRIPE_PRICE_BASIC;
+  const owner = await createOwner({
+    country: "AU",
+    planSlug: "basic",
+    subscriptionFields: {
+      status: "active",
+      billing_provider: "stripe",
+      stripe_customer_id: "cus_basic_up",
+      stripe_subscription_id: "sub_basic_up",
+      end_date: new Date(Date.now() + 10 * 86400000),
+    },
+  });
+  try {
+    const result = await changePlan({
+      user: owner.user,
+      planSlug: "pro",
+    });
+    assert.equal(result.mode, "upgraded");
+    const pro = await db.query.plans.findFirst({
+      where: eq(plans.slug, "pro"),
+    });
+    const updated = await db.query.subscriptions.findFirst({
+      where: eq(subscriptions.store_id, owner.store.id),
+    });
+    assert.equal(updated!.plan_id, pro!.id);
+  } finally {
+    await removeOwner(owner);
+  }
+});
+
+test("downgrade Pro to Basic schedules at period end", async () => {
+  upgradeShouldDecline = false;
+  fakeSubscription.items.data[0]!.price.id = env.STRIPE_PRICE_PRO;
+  fakeSubscription.schedule = null;
+  const owner = await createOwner({
+    country: "AU",
+    planSlug: "pro",
+    subscriptionFields: {
+      status: "active",
+      billing_provider: "stripe",
+      stripe_customer_id: "cus_to_basic",
+      stripe_subscription_id: "sub_to_basic",
+      end_date: new Date(periodEndUnix * 1000),
+    },
+  });
+  try {
+    const scheduled = await changePlan({
+      user: owner.user,
+      planSlug: "basic",
+    });
+    assert.equal(scheduled.mode, "scheduled");
+    assert.equal(scheduled.planSlug, "basic");
+    const basic = await db.query.plans.findFirst({
+      where: eq(plans.slug, "basic"),
+    });
+    const pro = await db.query.plans.findFirst({
+      where: eq(plans.slug, "pro"),
+    });
+    const updated = await db.query.subscriptions.findFirst({
+      where: eq(subscriptions.store_id, owner.store.id),
+    });
+    assert.equal(updated!.plan_id, pro!.id);
+    assert.equal(updated!.pending_plan_id, basic!.id);
+  } finally {
+    await removeOwner(owner);
+  }
+});
+
 test("upgrade Pro to Business succeeds and syncs plan", async () => {
   upgradeShouldDecline = false;
   fakeSubscription.items.data[0]!.price.id = env.STRIPE_PRICE_PRO;
