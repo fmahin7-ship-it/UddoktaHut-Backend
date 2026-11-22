@@ -18,8 +18,10 @@ import {
   applyPlanImmediately,
   clearPendingPlanChange,
   findPlanBySlug,
+  findSubscriptionByStripeId,
   setPendingPlanChange,
 } from "./billing.repository.ts";
+import { syncProductPlanVisibilityForStore } from "../subscriptions/productPlanVisibility.ts";
 import { getStripe } from "./providers/stripe.ts";
 import {
   stripeId,
@@ -100,6 +102,9 @@ const upgradeNow = async ({
     periodEnd: subscriptionPeriodEnd(updated),
     status: updated.status,
   });
+
+  const local = await findSubscriptionByStripeId(stripeSubscriptionId);
+  if (local) await syncProductPlanVisibilityForStore(local.store_id);
 
   return {
     ok: true as const,

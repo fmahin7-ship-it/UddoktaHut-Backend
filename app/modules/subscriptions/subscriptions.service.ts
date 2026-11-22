@@ -4,8 +4,8 @@ import { db } from "../../db/client.ts";
 import { stores, users } from "../../db/schema/index.ts";
 import { isSubscriptionActive } from "./subscriptionValidity.ts";
 import { resolvePlanEntitlements } from "./entitlements.ts";
-import { getProductUsage } from "./productLimitService.ts";
 import { getAiUsageSummary } from "./aiUsageService.ts";
+import { getProductVisibilityBreakdown } from "./productPlanVisibility.ts";
 
 const getSubscriptionStatus = async ({ userId }: { userId: number }) => {
   const user = await db.query.users.findFirst({
@@ -39,7 +39,7 @@ const getSubscriptionStatus = async ({ userId }: { userId: number }) => {
 
   const entitlements = resolvePlanEntitlements(subscription.plan);
   const isActive = isSubscriptionActive(subscription);
-  const productUsage = await getProductUsage(
+  const productUsage = await getProductVisibilityBreakdown(
     user.store.id,
     entitlements.maxProducts
   );
@@ -58,7 +58,10 @@ const getSubscriptionStatus = async ({ userId }: { userId: number }) => {
     planName: entitlements.planName,
     includesAi: entitlements.includesAi,
     maxProducts: entitlements.maxProducts,
-    productCount: productUsage.used,
+    productCount: productUsage.total,
+    productsActive: productUsage.active,
+    productsInactive: productUsage.inactive,
+    productsHiddenByPlan: productUsage.hiddenByPlan,
     productsRemaining: productUsage.remaining,
     aiTokenLimitMonthly: entitlements.aiTokenLimitMonthly,
     aiTokensUsed: aiUsage?.used ?? 0,

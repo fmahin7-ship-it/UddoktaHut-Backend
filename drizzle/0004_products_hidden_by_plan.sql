@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "hidden_by_plan" boolean DEFAULT false NOT NULL;

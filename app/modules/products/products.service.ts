@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../db/client.ts";
 import { products, stores } from "../../db/schema/index.ts";
 import { paginateUserProducts } from "../../lib/pagination.ts";
+import { syncProductPlanVisibilityForStore } from "../subscriptions/productPlanVisibility.ts";
 
 const fetchAllProducts = async ({
   page = 1,
@@ -66,6 +67,8 @@ const updateProduct = async (
 
   delete data.user_id;
   delete data.store_id;
+  // Plan visibility is system-owned — sellers cannot clear a plan hide.
+  delete data.hidden_by_plan;
 
   const [updated] = await db
     .update(products)
@@ -83,6 +86,7 @@ const deleteProduct = async (productId: number, userId: number) => {
     throw new Error("Product not found or not owned by user");
   }
   await db.delete(products).where(eq(products.id, productId));
+  await syncProductPlanVisibilityForStore(product.store_id);
   return { message: "Product deleted successfully" };
 };
 

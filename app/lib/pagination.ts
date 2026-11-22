@@ -96,6 +96,7 @@ export const paginateActiveStoreProducts = async ({
   const filters: SQL[] = [
     eq(stores.store_name, storeName),
     eq(products.status, status),
+    eq(products.hidden_by_plan, false),
   ];
 
   if (search) {

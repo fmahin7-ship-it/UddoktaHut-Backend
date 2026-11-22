@@ -27,6 +27,7 @@ import {
   subscriptionPriceId,
   webhookPayloadSummary,
 } from "./providers/stripe-mappers.ts";
+import { syncProductPlanVisibilityForStore } from "../subscriptions/productPlanVisibility.ts";
 
 type WebhookEventRow = { id: number; processed_at: Date | null };
 
@@ -54,6 +55,7 @@ const handleCheckoutCompleted = async (
   await runClaimedHandler(row, async () => {
     const change = await readPaidCheckout(session);
     await activateSubscription(row, change);
+    await syncProductPlanVisibilityForStore(change.storeId);
   });
 };
 
@@ -119,6 +121,11 @@ const handleSubscriptionUpdated = async (
       planId: plan?.id ?? null,
       clearPendingPlan,
     });
+
+    // Downgrade (and any price→plan sync) applies visibility when plan_id changes.
+    if (plan) {
+      await syncProductPlanVisibilityForStore(existing.store_id);
+    }
   });
 };
 

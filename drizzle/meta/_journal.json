@@ -29,6 +29,13 @@
       "when": 1793707209553,
       "tag": "0003_subscription_pending_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795264189535,
+      "tag": "0004_products_hidden_by_plan",
+      "breakpoints": true
     }
   ]
 }

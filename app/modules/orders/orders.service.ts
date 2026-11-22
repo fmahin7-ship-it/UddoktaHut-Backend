@@ -231,7 +231,8 @@ const createStoreOrder = async (
         and(
           inArray(products.id, productIds),
           eq(products.store_id, store.id),
-          eq(products.status, PRODUCT_STATUS.ACTIVE)
+          eq(products.status, PRODUCT_STATUS.ACTIVE),
+          eq(products.hidden_by_plan, false)
         )
       )
       .for("update");

@@ -7,6 +7,7 @@ import { connectDatabase, pool } from "../app/db/client.ts";
 import { db } from "../app/db/client.ts";
 import { plans, stores, subscriptions, users } from "../app/db/schema/index.ts";
 import { PLAN_SLUGS } from "../app/constants/plans.ts";
+import { syncProductPlanVisibilityForStore } from "../app/modules/subscriptions/productPlanVisibility.ts";
 
 dotenv.config();
 
@@ -111,6 +112,7 @@ async function assignPlan({
         is_auto_renew: false,
       })
       .where(eq(subscriptions.id, subscription.id));
+    await syncProductPlanVisibilityForStore(store.id);
     return { subscription, plan, endsAt: trialEnd, status: "trialing" };
   }
 
@@ -125,6 +127,7 @@ async function assignPlan({
     })
     .where(eq(subscriptions.id, subscription.id));
 
+  await syncProductPlanVisibilityForStore(store.id);
   return { subscription, plan, endsAt: end, status: "active" };
 }
 

@@ -1,4 +1,5 @@
 import {
+  boolean,
   integer,
   numeric,
   pgTable,
@@ -16,7 +17,13 @@ export const products = pgTable("products", {
   /** Returned as string by node-pg; do not `+` these — coerce with Number/Decimal. Prefer integer minor units later. */
   price: numeric("price", { precision: 12, scale: 2 }).notNull(),
   stock: integer("stock").notNull(),
+  /** Seller choice: for sale or paused. Not used for plan caps. */
   status: varchar("status").notNull(),
+  /**
+   * Plan catalog cap. Independent of `status`.
+   * True = over the plan's max_products (newest stay false).
+   */
+  hidden_by_plan: boolean("hidden_by_plan").notNull().default(false),
   category: varchar("category").notNull(),
   sku: varchar("sku").notNull(),
   user_id: integer("user_id")

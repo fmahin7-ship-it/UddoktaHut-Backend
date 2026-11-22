@@ -26,6 +26,7 @@ import {
   subscriptionPeriodEnd,
   subscriptionPriceId,
 } from "./providers/stripe-mappers.ts";
+import { syncProductPlanVisibilityForStore } from "../subscriptions/productPlanVisibility.ts";
 
 /**
  * Active Stripe billing already exists — must use change-plan, not Checkout
@@ -277,6 +278,7 @@ const confirmCheckoutSession = async ({
   }
 
   await activateSubscription(row, change);
+  await syncProductPlanVisibilityForStore(change.storeId);
   return { ok: true as const, alreadyActive: false };
 };
 
