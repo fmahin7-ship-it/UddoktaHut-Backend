@@ -10,8 +10,8 @@ Each store's subscription row points at a `plans` record (`slug`, `max_products`
 |------|----------------|---------------|---------------------------|
 | `trial` | 20 | no | 0 |
 | `basic` | 300 | no | 0 |
-| `pro` | 700 | yes | 10,000 |
-| `business` | 2000 | yes | 50,000 |
+| `pro` | 700 | yes | 2,000,000 |
+| `business` | 2000 | yes | 4,000,000 |
 
 Plan entitlements live in `app/db/schema/plans.ts` and `app/modules/subscriptions/entitlements.ts` (old Sequelize migration removed; see Git history if needed).
 

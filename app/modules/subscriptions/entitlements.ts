@@ -30,12 +30,12 @@ const PLAN_ENTITLEMENTS = Object.freeze({
   [PLAN_SLUGS.PRO]: {
     maxProducts: 700,
     includesAi: true,
-    aiTokenLimitMonthly: 200000,
+    aiTokenLimitMonthly: 2000000,
   },
   [PLAN_SLUGS.BUSINESS]: {
     maxProducts: 2000,
     includesAi: true,
-    aiTokenLimitMonthly: 1000000,
+    aiTokenLimitMonthly: 4000000,
   },
 } as const);
 

@@ -41,8 +41,8 @@ The UddoktaHut subscription system implements a **freemium SaaS model** with:
 |------|----------|-----|----------------|
 | trial | 20 | no | 0 |
 | basic | 300 | no | 0 |
-| pro | 700 | yes | 10,000 |
-| business | 2,000 | yes | 50,000 |
+| pro | 700 | yes | 2,000,000 |
+| business | 2,000 | yes | 4,000,000 |
 
 New stores start on **trial** (`plan_id` → trial). Self-serve Stripe checkout is not wired yet; use `npm run set-store-plan` in dev/staging.
 

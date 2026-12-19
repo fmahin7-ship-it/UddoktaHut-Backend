@@ -36,6 +36,13 @@
       "when": 1795264189535,
       "tag": "0004_products_hidden_by_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797653283058,
+      "tag": "0005_update_plan_token_limits",
+      "breakpoints": true
     }
   ]
 }

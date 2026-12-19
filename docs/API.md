@@ -506,9 +506,9 @@ GET /store/awesome-electronics/products?page=1&pageSize=12&search=laptop
       "maxProducts": 700,
       "productCount": 52,
       "productsRemaining": 648,
-      "aiTokenLimitMonthly": 10000,
+      "aiTokenLimitMonthly": 2000000,
       "aiTokensUsed": 1200,
-      "aiTokensRemaining": 8800,
+      "aiTokensRemaining": 1998800,
       "subscriptionStatus": "active"
     }
   }
